@@ -4,7 +4,7 @@
 
 The `mender-stress-test-client` is a dummy-client intended for simple testing of
 the Mender server functionality or scale testing. It is not in any way a
-fully-featured client. All it does is mimic a client's API and doesn't download the
+fully-featured client. All it does is mimic a client's API and, by default, doesn't download the
 artifacts when performing an update. This means that it has **no state** whatsoever,
 all updates are instantly thrown away, and the client will forever function as it
 did once booted up. This means that all parameters provided to the client at startup
@@ -53,6 +53,8 @@ OPTIONS:
    --inventory-interval value          Inventory poll interval in seconds (default: 1800)
    --update-interval value             Update poll interval in seconds (default: 600)
    --deployment-time value             Wait time between deployment steps (downloading, installing, rebooting, success) (default: 30)
+   --download                          Download the artifact in the downloading step and discard it (default: false)
+   --download-rate-kib value           Download rate limit per client in KiB/s (0 = no limit) (default: 0)
    --websocket                         Enable websocket mode
    --debug                             Enable debug mode
   ```

@@ -30,6 +30,9 @@ func run(config *model.RunConfig) error {
 
 	config.PrivateKey = key
 	config.PublicKey = publicKey
+	if config.Download {
+		client.StartStatsLogger()
+	}
 
 	for i := int64(0); i < config.Count; i++ {
 		client, err := client.NewClient(config, i)

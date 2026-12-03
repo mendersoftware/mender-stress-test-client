@@ -53,6 +53,7 @@ const (
 	statusInstalling  = "installing"
 	statusRebooting   = "rebooting"
 	statusSuccess     = "success"
+	statusFailure     = "failure"
 )
 
 const (
@@ -391,7 +392,11 @@ func (c *Client) UpdateCheck() error {
 			return err
 		}
 
-		err = c.Deployment(response.ID)
+		uri := ""
+		if response.Artifact != nil && response.Artifact.Source != nil {
+			uri = response.Artifact.Source.URI
+		}
+		err = c.Deployment(response.ID, uri)
 		if err != nil {
 			return err
 		}
@@ -408,8 +413,11 @@ func (c *Client) UpdateCheck() error {
 	return nil
 }
 
-func (c *Client) Deployment(deploymentID string) error {
+// Deployment walks through the deployment states.
+// With --download, it also downloads the artifact from uri in the downloading state.
+func (c *Client) Deployment(deploymentID, uri string) error {
 	statusURL := strings.Replace(urlDeploymentsStatus, "{id}", deploymentID, 1)
+	statStarted.Add(1)
 
 	statuses := []string{
 		statusDownloading,
@@ -431,6 +439,16 @@ func (c *Client) Deployment(deploymentID string) error {
 				log.Errorf("[%s] %s", c.MACAddress, err)
 			}
 			return err
+		}
+
+		if status == statusDownloading && c.Config.Download && uri != "" {
+			if err := c.downloadArtifact(uri, c.Config.DownloadRateKiB); err != nil {
+				log.Errorf("[%s] %s", c.MACAddress, err)
+				failure := &model.DeploymentStatus{Status: statusFailure}
+				body, _ := json.Marshal(failure)
+				_ = c.putStatus(statusURL, body, statusFailure)
+				return err
+			}
 		}
 
 		time.Sleep(c.Config.DeploymentTime)

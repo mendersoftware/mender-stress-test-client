@@ -34,6 +34,8 @@ type RunConfig struct {
 	InventoryInterval         time.Duration
 	UpdateInterval            time.Duration
 	DeploymentTime            time.Duration
+	Download                  bool
+	DownloadRateKiB           int
 	ServerURL                 string
 	TenantToken               string
 	PrivateKey                *rsa.PrivateKey

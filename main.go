@@ -137,6 +137,17 @@ func doMain(args []string) {
 						Value: 30,
 					},
 					&cli.BoolFlag{
+						Name: "download",
+						Usage: "Download the artifact in the downloading " +
+							"step and discard it",
+					},
+					&cli.IntFlag{
+						Name: "download-rate-kib",
+						Usage: "Download rate limit per client in KiB/s " +
+							"(0 = no limit)",
+						Value: 0,
+					},
+					&cli.BoolFlag{
 						Name:  "websocket",
 						Usage: "Enable websocket mode",
 					},
@@ -180,6 +191,8 @@ func cmdRun(ctx context.Context, args *cli.Command) error {
 		InventoryInterval: time.Duration(args.Int("inventory-interval")) * time.Second,
 		UpdateInterval:    time.Duration(args.Int("update-interval")) * time.Second,
 		DeploymentTime:    time.Duration(args.Int("deployment-time")) * time.Second,
+		Download:          args.Bool("download"),
+		DownloadRateKiB:   args.Int("download-rate-kib"),
 
 		ServerURL:     args.String("server-url"),
 		TenantToken:   args.String("tenant-token"),
