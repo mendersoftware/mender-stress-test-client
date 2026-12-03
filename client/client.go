@@ -419,42 +419,18 @@ func (c *Client) Deployment(deploymentID string) error {
 	}
 
 	for _, status := range statuses {
-		deploymentNextRequest := &model.DeploymentStatus{
-			Status: status,
-		}
-
-		body, err := json.Marshal(deploymentNextRequest)
+		body, err := json.Marshal(&model.DeploymentStatus{Status: status})
 		if err != nil {
 			log.Errorf("[%s] %s", c.MACAddress, err)
 			return err
 		}
-
-		req, err := http.NewRequest(http.MethodPut, c.Config.ServerURL+statusURL,
-			bytes.NewBuffer(body))
-		if err != nil {
-			log.Errorf("[%s] %s", c.MACAddress, err)
+		// A status that is still not accepted ends this deployment with an error.
+		// The artifact name stays unchanged, so the next update check tries again.
+		if err := c.putStatus(statusURL, body, status); err != nil {
+			if err != errUnauthorized {
+				log.Errorf("[%s] %s", c.MACAddress, err)
+			}
 			return err
-		}
-		req.Header.Add("Content-Type", "application/json")
-		req.Header.Add("Authorization", "Bearer "+c.JWTToken)
-
-		start := time.Now()
-		response, err := http.DefaultClient.Do(req)
-		if response != nil {
-			_ = response.Body.Close()
-		}
-		if err != nil {
-			log.Errorf("[%s] %s", c.MACAddress, err)
-			return err
-		}
-		elapsed := time.Since(start).Milliseconds()
-
-		log.Debugf("[%s] %-40s %d (%6d ms)", c.MACAddress, "deployment-status: "+status,
-			response.StatusCode, elapsed)
-
-		// unauthorized
-		if response.StatusCode == http.StatusUnauthorized {
-			return errUnauthorized
 		}
 
 		time.Sleep(c.Config.DeploymentTime)
