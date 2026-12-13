@@ -1,13 +1,13 @@
 module github.com/mendersoftware/mender-stress-test-client
 
-go 1.25.0
+go 1.26
 
 require (
 	github.com/gorilla/websocket v1.5.3
 	github.com/mendersoftware/go-lib-micro v0.0.0-20260924120548-79a6e6f20ef9
 	github.com/pkg/errors v0.9.1
 	github.com/sirupsen/logrus v1.10.2
-	github.com/urfave/cli/v3 v3.14.0
+	github.com/urfave/cli/v3 v3.15.1
 	github.com/vmihailenco/msgpack/v5 v5.4.1
 )
 
